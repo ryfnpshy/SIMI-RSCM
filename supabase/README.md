@@ -40,9 +40,24 @@ Atau Supabase SQL Editor: jalankan keempat file berurutan.
 | Petugas Unit Medis | `unit@rscm.local` | `Unit123!` |
 | Petugas Sterilisasi | `cssd@rscm.local` | `Cssd123!` |
 
-Registrasi mandiri juga tersedia: pengguna pertama otomatis menjadi Admin
-Inventori aktif, pengguna berikutnya berstatus `menunggu_aktivasi` sampai
-email dikonfirmasi (tautan aktivasi Supabase Auth).
+## Aktivasi akun
+
+1. Pengguna mendaftar di `/daftar` dan mengonfirmasi email (Supabase Auth).
+   Akunnya berstatus `menunggu_aktivasi`, tanpa peran dan unit.
+2. Admin Inventori memilih peran dan unit di Kelola Pengguna, lalu mengubah
+   status menjadi `aktif`.
+
+Hanya akun `aktif` yang diakui oleh fungsi `api_*` dan RLS. Akun lain hanya dapat
+membaca profilnya sendiri.
+
+Pada database tanpa Admin, daftarkan akun seperti biasa, lalu tetapkan Admin
+pertama lewat SQL Editor:
+
+```sql
+update public.users
+   set role_id = 'admin_inventori', status = 'aktif'
+ where email = '<email admin>';
+```
 
 ## Aturan bisnis yang ditegakkan
 
@@ -67,15 +82,19 @@ email dikonfirmasi (tautan aktivasi Supabase Auth).
 | Alat yang masa sterilnya sudah lewat (tanggal WIB) tidak bisa didistribusikan, kecuali dikirim ke CSSD | `trg_keluar_before` |
 | Alat kedaluwarsa boleh masuk batch baru walau batch lamanya masih di `penyimpanan` | `alat_dalam_batch` |
 | Peran/status/unit hanya boleh diubah Admin | `trg_users_guard` |
+| Akun baru `menunggu_aktivasi` tanpa peran dan unit | `handle_new_user` |
+| Akun `aktif` wajib punya peran; peran akun baru dipilih Admin saat aktivasi | CHECK `users_aktif_berperan` + `api_set_pengguna` |
+| Peran dan unit hanya berlaku untuk akun `aktif` | `current_role_id`, `current_unit_id`, `akun_aktif` |
+| Selalu ada minimal satu Admin Inventori aktif | `trg_users_guard` |
 
 ## Hak panggil fungsi
 
-Diatur di `20261226110000_hak_akses_fungsi.sql`:
+Diatur di `20261226110000_hak_akses_fungsi.sql`, dan di migrasi yang menambah fungsi baru:
 
 | Kelompok | Dapat dipanggil oleh |
 | --- | --- |
 | `api_*` | `authenticated` |
-| Fungsi yang dipakai kebijakan RLS dan view (`has_role`, `is_admin`, `current_unit_id`, `nama_pengguna`, `alat_dalam_batch`, `batch_terakhir_alat`, `hari_ini_wib`) | `authenticated` |
+| Fungsi yang dipakai kebijakan RLS dan view (`has_role`, `is_admin`, `current_unit_id`, `nama_pengguna`, `alat_dalam_batch`, `batch_terakhir_alat`, `hari_ini_wib`, `akun_aktif`) | `authenticated` |
 | Fungsi internal dan fungsi trigger | hanya di dalam database |
 
 - Setiap migrasi yang menambah fungsi perlu menyertakan `revoke execute ... from
@@ -94,7 +113,8 @@ Pesan exception diawali kode + `|`, misalnya `STOK_TIDAK_CUKUP|stok gudang terse
 `STATUS_SAMA`, `TRANSISI_TIDAK_SAH`, `TAHAP_AWAL`, `ALUR_BATCH`, `VERIFIKASI_WAJIB`,
 `BATCH_BELUM_LULUS`, `BATCH_TIDAK_ADA`, `TAHAP_LOG`, `TAHAP_VERIFIKASI`,
 `HASIL_UJI_WAJIB`, `CATATAN_WAJIB`, `AKSES_DITOLAK`,
-`ROLE_TIDAK_VALID`, `STATUS_TIDAK_VALID`, `PENGGUNA_TIDAK_ADA`, `ALIAS_DUPLIKAT`.
+`ROLE_TIDAK_VALID`, `STATUS_TIDAK_VALID`, `PENGGUNA_TIDAK_ADA`, `ALIAS_DUPLIKAT`,
+`PERAN_WAJIB`, `ADMIN_TERAKHIR`.
 
 ## Memeriksa logika
 

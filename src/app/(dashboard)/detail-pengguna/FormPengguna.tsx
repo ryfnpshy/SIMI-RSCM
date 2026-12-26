@@ -21,6 +21,8 @@ export function FormPengguna({
 }) {
   const [state, formAction, pending] = useActionState(setPengguna, undefined)
   useAksiSelesai(state)
+  // Peran akun yang menunggu harus dipilih Admin, jadi tidak diisi otomatis.
+  const peranAwal = pengguna.status === "menunggu_aktivasi" ? "" : (pengguna.role_id ?? "")
 
   return (
     <form className="flex flex-col gap-4" action={formAction}>
@@ -46,10 +48,16 @@ export function FormPengguna({
           </label>
           <select
             className="w-full appearance-none rounded-lg bg-surface-container-low px-3 py-2.5 font-body-md text-body-md text-on-surface shadow-xs ring-1 ring-inset ring-outline-variant/50 focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary"
-            defaultValue={pengguna.role_id}
+            defaultValue={peranAwal}
             id="role_id"
             name="role_id"
+            required
           >
+            {peranAwal === "" && (
+              <option disabled value="">
+                Pilih peran...
+              </option>
+            )}
             {peran.map((item) => (
               <option key={item.id} value={item.id}>
                 {LABEL_PERAN[item.id as keyof typeof LABEL_PERAN] ?? item.nama}
@@ -91,6 +99,11 @@ export function FormPengguna({
             <option value="aktif">Aktif</option>
             <option value="nonaktif">Nonaktif</option>
           </select>
+          {pengguna.status === "menunggu_aktivasi" && (
+            <p className="font-body-sm text-body-sm text-on-surface-variant">
+              Pilih peran, lalu ubah status menjadi Aktif untuk menyetujui akun ini.
+            </p>
+          )}
         </div>
 
         <div className="flex flex-col gap-1.5">

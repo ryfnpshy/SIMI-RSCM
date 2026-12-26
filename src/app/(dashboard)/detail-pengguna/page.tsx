@@ -29,7 +29,8 @@ export default async function DetailPenggunaPage({
           { label: pengguna.nama },
         ]}
         aksi={
-          pengguna.status !== "aktif" ? (
+          // akun yang menunggu diaktifkan lewat form, bersamaan dengan pemilihan perannya
+          pengguna.status === "nonaktif" && pengguna.role_id ? (
             <AksiForm aksi={aktifkanPengguna}>
               <input name="id" type="hidden" value={pengguna.id} />
               <button
@@ -62,7 +63,11 @@ export default async function DetailPenggunaPage({
             <span className="text-on-surface-variant">Email</span>
             <span className="break-all text-on-surface">{pengguna.email}</span>
             <span className="text-on-surface-variant">Peran saat ini</span>
-            <span className="text-on-surface">{LABEL_PERAN[pengguna.role_id as keyof typeof LABEL_PERAN] ?? pengguna.role_id}</span>
+            <span className="text-on-surface">
+              {pengguna.role_id && pengguna.status !== "menunggu_aktivasi"
+                ? (LABEL_PERAN[pengguna.role_id as keyof typeof LABEL_PERAN] ?? pengguna.role_id)
+                : "Belum ditetapkan"}
+            </span>
             <span className="text-on-surface-variant">Unit</span>
             <span className="text-on-surface">{pengguna.unit?.nama ?? "—"}</span>
             <span className="text-on-surface-variant">Status</span>

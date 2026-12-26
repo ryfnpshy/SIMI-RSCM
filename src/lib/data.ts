@@ -330,7 +330,8 @@ export type BarisPengguna = {
   id: string
   nama: string
   email: string
-  role_id: string
+  /** Kosong bila peran belum ditetapkan Admin. */
+  role_id: string | null
   status: "menunggu_aktivasi" | "aktif" | "nonaktif"
   nip: string | null
   telepon: string | null

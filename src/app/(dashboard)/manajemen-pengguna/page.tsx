@@ -51,9 +51,12 @@ export default async function ManajemenPenggunaPage({
           { header: "Email", accessor: (row) => <span className="break-all">{row.email}</span> },
           {
             header: "Peran",
-            accessor: (row) => (
-              <Badge variant="info">{LABEL_PERAN[row.role_id as keyof typeof LABEL_PERAN] ?? row.role_id}</Badge>
-            ),
+            accessor: (row) =>
+              row.role_id && row.status !== "menunggu_aktivasi" ? (
+                <Badge variant="info">{LABEL_PERAN[row.role_id as keyof typeof LABEL_PERAN] ?? row.role_id}</Badge>
+              ) : (
+                <Badge variant="default">Belum ditetapkan</Badge>
+              ),
           },
           { header: "Unit", accessor: (row) => row.unit?.nama ?? "—" },
           { header: "Status", accessor: (row) => <Badge variant={STATUS[row.status].variant}>{STATUS[row.status].label}</Badge> },
