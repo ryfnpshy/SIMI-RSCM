@@ -61,6 +61,9 @@ export const URUTAN_TAHAP = [
   "terdistribusi",
 ] as const
 
+/** Tahap yang boleh diisi hasil uji mutu; sama dengan aturan di `api_verifikasi_batch`. */
+export const TAHAP_VERIFIKASI: readonly string[] = ["pendinginan", "penyimpanan"]
+
 export function labelTahap(tahap: string | null | undefined) {
   if (!tahap) return "—"
   return LABEL_TAHAP[tahap] ?? tahap.replace(/_/g, " ")

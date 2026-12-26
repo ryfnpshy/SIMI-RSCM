@@ -57,6 +57,8 @@ email dikonfirmasi (tautan aktivasi Supabase Auth).
 | Status `rusak`/`dalam_perbaikan` wajib keterangan | CHECK + `trg_riwayat_status_before` |
 | Perubahan status otomatis oleh transaksi tidak dicatat dua kali | `catat_status` (lewati bila sama) |
 | Tahap batch harus berurutan | `trg_batch_before` |
+| Verifikasi mutu hanya pada tahap `pendinginan`/`penyimpanan`; catatan wajib bila ada uji tidak lulus | `api_verifikasi_batch` |
+| Resterilisasi mengosongkan hasil uji lama; tiap pengulangan tahap tercatat di `sterilisasi_log` | `api_majukan_batch` |
 | Batch gagal tidak boleh didistribusikan | `trg_batch_before` + CHECK indikator |
 | Batch lulus menambah `jumlah_siklus`, gagal menandai `perlu_resterilisasi` | `trg_batch_after` |
 | Kedaluwarsa kemasan dihitung dari `masa_simpan_hari` saat penyimpanan | `trg_batch_after` |
@@ -70,7 +72,8 @@ Pesan exception diawali kode + `|`, misalnya `STOK_TIDAK_CUKUP|stok gudang terse
 `STOK_TIDAK_CUKUP`, `UNIT_WAJIB`, `UNIT_CSSD_TIDAK_ADA`, `TRANSAKSI_TIDAK_ADA`,
 `SUDAH_DIKONFIRMASI`, `JUMLAH_TIDAK_VALID`, `JUMLAH_MELEBIHI`, `KETERANGAN_WAJIB`,
 `STATUS_SAMA`, `TRANSISI_TIDAK_SAH`, `TAHAP_AWAL`, `ALUR_BATCH`, `VERIFIKASI_WAJIB`,
-`BATCH_BELUM_LULUS`, `BATCH_TIDAK_ADA`, `TAHAP_LOG`, `AKSES_DITOLAK`,
+`BATCH_BELUM_LULUS`, `BATCH_TIDAK_ADA`, `TAHAP_LOG`, `TAHAP_VERIFIKASI`,
+`HASIL_UJI_WAJIB`, `CATATAN_WAJIB`, `AKSES_DITOLAK`,
 `ROLE_TIDAK_VALID`, `STATUS_TIDAK_VALID`, `PENGGUNA_TIDAK_ADA`, `ALIAS_DUPLIKAT`.
 
 ## Memeriksa logika

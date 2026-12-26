@@ -3,10 +3,11 @@ import { notFound } from "next/navigation"
 import { PageHeader } from "@/components/ui/PageHeader"
 import { Table } from "@/components/ui/Table"
 import { Badge } from "@/components/ui/Badge"
-import { labelTahap, URUTAN_TAHAP } from "@/components/ui/StatusBadge"
+import { labelTahap, TAHAP_VERIFIKASI, URUTAN_TAHAP } from "@/components/ui/StatusBadge"
 import { AksiForm } from "@/components/ui/AksiForm"
-import { majukanBatch, verifikasiBatch } from "@/lib/actions/sterilisasi"
+import { majukanBatch } from "@/lib/actions/sterilisasi"
 import { detailBatch } from "@/lib/data"
+import { FormVerifikasi } from "./FormVerifikasi"
 
 type LogBaris = {
   id: number
@@ -32,6 +33,13 @@ export default async function DetailBatchPage({
   const indexTahap = URUTAN_TAHAP.indexOf(batch.tahap as (typeof URUTAN_TAHAP)[number])
   const tahapBerikut = indexTahap >= 0 && indexTahap < URUTAN_TAHAP.length - 1 ? URUTAN_TAHAP[indexTahap + 1] : null
   const selesai = batch.tahap === "terdistribusi" || batch.tahap === "gagal"
+  const alasanTerkunci = TAHAP_VERIFIKASI.includes(batch.tahap)
+    ? null
+    : batch.tahap === "terdistribusi"
+      ? "Batch sudah terdistribusi, jadi hasil verifikasi tidak bisa diubah."
+      : batch.tahap === "gagal"
+        ? "Batch gagal verifikasi. Lakukan resterilisasi dulu sebelum mengisi hasil uji baru."
+        : `Verifikasi baru bisa diisi pada tahap ${TAHAP_VERIFIKASI.map(labelTahap).join(" atau ")}.`
 
   return (
     <div className="flex w-full flex-col">
@@ -144,47 +152,13 @@ export default async function DetailBatchPage({
               <Badge variant="default">Belum diuji</Badge>
             )}
           </div>
-          <AksiForm className="flex flex-col gap-3" aksi={verifikasiBatch}>
-            <input name="batch_id" type="hidden" value={batch.id} />
-            <label className="flex flex-col gap-1.5">
-              <span className="font-label-lg text-label-lg text-on-surface">Indikator Bowie-Dick</span>
-              <select
-                className="w-full appearance-none rounded-lg bg-surface-container-low px-3 py-2.5 font-body-md text-body-md text-on-surface shadow-xs ring-1 ring-inset ring-outline-variant/50 focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary"
-                defaultValue={batch.indikator_bowie_dick ? "true" : "false"}
-                name="bowie"
-              >
-                <option value="true">Lulus</option>
-                <option value="false">Tidak Lulus</option>
-              </select>
-            </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="font-label-lg text-label-lg text-on-surface">Uji Biologis (Spore Test)</span>
-              <select
-                className="w-full appearance-none rounded-lg bg-surface-container-low px-3 py-2.5 font-body-md text-body-md text-on-surface shadow-xs ring-1 ring-inset ring-outline-variant/50 focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary"
-                defaultValue={batch.indikator_biologis ? "true" : "false"}
-                name="biologis"
-              >
-                <option value="true">Lulus</option>
-                <option value="false">Tidak Lulus</option>
-              </select>
-            </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="font-label-lg text-label-lg text-on-surface">Catatan</span>
-              <input
-                className="w-full rounded-lg bg-surface-container-low px-3 py-2.5 font-body-md text-body-md text-on-surface shadow-xs ring-1 ring-inset ring-outline-variant/50 focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary"
-                defaultValue={batch.catatan ?? ""}
-                name="catatan"
-                placeholder="opsional"
-              />
-            </label>
-            <button
-              className="flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-label-lg text-label-lg text-on-primary shadow-primary transition-all duration-150 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 hover:bg-primary-container"
-              type="submit"
-            >
-              <span className="material-symbols-outlined text-base">verified</span>
-              Simpan Hasil Verifikasi
-            </button>
-          </AksiForm>
+          <FormVerifikasi
+            alasanTerkunci={alasanTerkunci}
+            batchId={batch.id}
+            biologis={batch.indikator_biologis}
+            bowie={batch.indikator_bowie_dick}
+            catatan={batch.catatan}
+          />
         </section>
 
         {/* Log tahap */}
