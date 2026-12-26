@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server"
+import { hariIniWib } from "@/lib/utils"
 
 /** Buang prefiks KODE| dari pesan exception database. */
 export function pesanDb(pesan: string | undefined | null) {
@@ -81,6 +82,8 @@ export type BarisStok = {
   jumlah: number
   status: string
   tanggal_kedaluwarsa: string | null
+  /** Masa steril sudah lewat menurut tanggal WIB; hari terakhir belum dihitung lewat. */
+  kedaluwarsa: boolean
   alat: { kode_unik: string; nama: string; kategori: string } | null
   unit: { nama: string; kode: string; tipe: string } | null
 }
@@ -93,7 +96,11 @@ export async function daftarStok() {
     .gt("jumlah", 0)
     .order("updated_at", { ascending: false })
   if (error) throw new Error(error.message)
-  return (data ?? []) as unknown as BarisStok[]
+  const hariIni = hariIniWib()
+  return ((data ?? []) as unknown as Omit<BarisStok, "kedaluwarsa">[]).map((baris) => ({
+    ...baris,
+    kedaluwarsa: baris.tanggal_kedaluwarsa !== null && baris.tanggal_kedaluwarsa < hariIni,
+  }))
 }
 
 export type BarisMasuk = {

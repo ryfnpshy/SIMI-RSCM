@@ -126,6 +126,12 @@ export default async function DetailBatchPage({
               </button>
             </AksiForm>
           )}
+          {batch.tahap === "penyimpanan" && batch.hasil_verifikasi !== "lulus" && (
+            <span className="flex items-center gap-2 font-body-md text-body-md text-on-surface-variant">
+              <span className="material-symbols-outlined text-base">info</span>
+              Alat baru bisa didistribusikan setelah verifikasi mutu Lulus.
+            </span>
+          )}
           {selesai && batch.tahap === "terdistribusi" && (
             <span className="flex items-center gap-2 font-label-lg text-label-lg text-primary">
               <span className="material-symbols-outlined text-base">task_alt</span>

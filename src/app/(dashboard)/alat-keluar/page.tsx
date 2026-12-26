@@ -3,7 +3,7 @@ import { FormKeluar } from "./FormKeluar"
 import { PageHeader } from "@/components/ui/PageHeader"
 import { Table } from "@/components/ui/Table"
 import { Badge } from "@/components/ui/Badge"
-import { daftarAlat, daftarKeluar, daftarUnit, type BarisKeluar } from "@/lib/data"
+import { daftarAlat, daftarKeluar, daftarStok, daftarUnit, type BarisKeluar } from "@/lib/data"
 import { tanggalSingkat } from "@/lib/utils"
 
 const TONE: Record<BarisKeluar["status"], { label: string; variant: "success" | "warning" | "destructive" | "default" }> = {
@@ -19,7 +19,12 @@ export default async function AlatKeluarPage({
   searchParams: Promise<{ status?: string; nomor?: string }>
 }) {
   const { status, nomor } = await searchParams
-  const [alat, unit, keluar] = await Promise.all([daftarAlat(), daftarUnit(), daftarKeluar(undefined, 20)])
+  const [alat, unit, stok, keluar] = await Promise.all([
+    daftarAlat(),
+    daftarUnit(),
+    daftarStok(),
+    daftarKeluar(undefined, 20),
+  ])
 
   return (
     <div className="flex w-full flex-col">
@@ -47,7 +52,7 @@ export default async function AlatKeluarPage({
               <p className="font-body-sm text-body-sm text-on-surface-variant">Stok sumber dipotong, unit menunggu konfirmasi</p>
             </div>
           </div>
-          <FormKeluar alat={alat} unit={unit} />
+          <FormKeluar alat={alat} baris={stok} unit={unit} />
         </section>
 
         <section className="xl:col-span-3 flex flex-col gap-4">

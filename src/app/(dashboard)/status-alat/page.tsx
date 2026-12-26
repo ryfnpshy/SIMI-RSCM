@@ -1,6 +1,7 @@
 import { FormStatus } from "./FormStatus"
 import { FormKembali } from "./FormKembali"
 import { PageHeader } from "@/components/ui/PageHeader"
+import { Badge } from "@/components/ui/Badge"
 import { StatusBadge } from "@/components/ui/StatusBadge"
 import { Table } from "@/components/ui/Table"
 import { requireProfil } from "@/lib/auth"
@@ -110,8 +111,23 @@ export default async function StatusAlatPage({
                 accessor: (row) => <span className="font-label-code font-bold">{row.jumlah}</span>,
                 className: "text-center",
               },
-              { header: "Status", accessor: (row) => <StatusBadge status={row.status} /> },
-              { header: "Kedaluwarsa Steril", accessor: (row) => tanggalSingkat(row.tanggal_kedaluwarsa) },
+              {
+                header: "Status",
+                accessor: (row) => (
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    <StatusBadge status={row.status} />
+                    {row.kedaluwarsa && <Badge variant="destructive">Kedaluwarsa</Badge>}
+                  </span>
+                ),
+              },
+              {
+                header: "Kedaluwarsa Steril",
+                accessor: (row) => (
+                  <span className={row.kedaluwarsa ? "font-bold text-error" : undefined}>
+                    {tanggalSingkat(row.tanggal_kedaluwarsa)}
+                  </span>
+                ),
+              },
             ]}
             data={daftarTampil}
             keyAccessor="id"

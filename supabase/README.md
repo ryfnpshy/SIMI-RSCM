@@ -61,7 +61,11 @@ email dikonfirmasi (tautan aktivasi Supabase Auth).
 | Resterilisasi mengosongkan hasil uji lama; tiap pengulangan tahap tercatat di `sterilisasi_log` | `api_majukan_batch` |
 | Batch gagal tidak boleh didistribusikan | `trg_batch_before` + CHECK indikator |
 | Batch lulus menambah `jumlah_siklus`, gagal menandai `perlu_resterilisasi` | `trg_batch_after` |
-| Kedaluwarsa kemasan dihitung dari `masa_simpan_hari` saat penyimpanan | `trg_batch_after` |
+| Kedaluwarsa kemasan dihitung dari `masa_simpan_hari` sejak masuk penyimpanan (tanggal WIB) | `trg_batch_after` |
+| Alat di batch baru `tersedia` setelah tahap `penyimpanan` dan verifikasi lulus, urutannya bebas | `trg_batch_after` |
+| Alat CSSD yang batch terakhirnya belum lulus tidak bisa didistribusikan atau diubah manual ke `tersedia` | `trg_keluar_before` + `catat_status` + `trg_riwayat_status_before` |
+| Alat yang masa sterilnya sudah lewat (tanggal WIB) tidak bisa didistribusikan, kecuali dikirim ke CSSD | `trg_keluar_before` |
+| Alat kedaluwarsa boleh masuk batch baru walau batch lamanya masih di `penyimpanan` | `alat_dalam_batch` |
 | Peran/status/unit hanya boleh diubah Admin | `trg_users_guard` |
 
 ## Kode error dari database
@@ -69,6 +73,7 @@ email dikonfirmasi (tautan aktivasi Supabase Auth).
 Pesan exception diawali kode + `|`, misalnya `STOK_TIDAK_CUKUP|stok gudang tersedia 12, diminta 20`.
 
 `KODE_DUPLIKAT`, `KODE_WAJIB`, `ALAT_TIDAK_AKTIF`, `ALAT_TIDAK_DAPAT_DIDISTRIBUSIKAN`,
+`ALAT_BELUM_LULUS`, `ALAT_KEDALUWARSA`, `ALAT_DI_BATCH`,
 `STOK_TIDAK_CUKUP`, `UNIT_WAJIB`, `UNIT_CSSD_TIDAK_ADA`, `TRANSAKSI_TIDAK_ADA`,
 `SUDAH_DIKONFIRMASI`, `JUMLAH_TIDAK_VALID`, `JUMLAH_MELEBIHI`, `KETERANGAN_WAJIB`,
 `STATUS_SAMA`, `TRANSISI_TIDAK_SAH`, `TAHAP_AWAL`, `ALUR_BATCH`, `VERIFIKASI_WAJIB`,
