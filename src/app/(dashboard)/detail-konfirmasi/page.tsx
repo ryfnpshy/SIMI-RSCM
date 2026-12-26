@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { FormKonfirmasi } from "../konfirmasi-penerimaan/FormKonfirmasi"
 import { PageHeader } from "@/components/ui/PageHeader"
 import { Badge } from "@/components/ui/Badge"
+import { labelStatus } from "@/components/ui/StatusBadge"
 import { daftarKonfirmasi, detailKeluar } from "@/lib/data"
 import { tanggalSingkat } from "@/lib/utils"
 
@@ -106,7 +107,7 @@ export default async function DetailKonfirmasiPage({
                 </div>
               ) : (
                 <p className="font-body-md text-body-md text-on-surface-variant">
-                  Transaksi sudah berstatus {transaksi.status.replace(/_/g, " ")} namun tidak ada baris konfirmasi yang
+                  Transaksi sudah berstatus {labelStatus(transaksi.status)} namun tidak ada baris konfirmasi yang
                   ditemukan. Hubungi Admin Inventori.
                 </p>
               )}

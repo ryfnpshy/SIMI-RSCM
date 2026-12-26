@@ -1,11 +1,12 @@
+import { rapikanKode } from "@/components/ui/StatusBadge"
 import { createClient } from "@/lib/supabase/server"
 import { hariIniWib } from "@/lib/utils"
 
-/** Buang prefiks KODE| dari pesan exception database. */
+/** Buang prefiks KODE| dari pesan exception database dan ganti kode status/tahap dengan labelnya. */
 export function pesanDb(pesan: string | undefined | null) {
   if (!pesan) return "Terjadi kesalahan pada database."
   const index = pesan.indexOf("|")
-  const teks = index >= 0 ? pesan.slice(index + 1) : pesan
+  const teks = rapikanKode(index >= 0 ? pesan.slice(index + 1) : pesan)
   return teks.charAt(0).toUpperCase() + teks.slice(1)
 }
 

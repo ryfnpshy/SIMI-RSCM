@@ -2,6 +2,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { FormPengguna } from "./FormPengguna"
 import { PageHeader } from "@/components/ui/PageHeader"
+import { labelStatus } from "@/components/ui/StatusBadge"
 import { aktifkanPengguna } from "@/lib/actions/administrasi"
 import { AksiForm } from "@/components/ui/AksiForm"
 import { daftarPeran, daftarUnit, penggunaById } from "@/lib/data"
@@ -71,7 +72,7 @@ export default async function DetailPenggunaPage({
             <span className="text-on-surface-variant">Unit</span>
             <span className="text-on-surface">{pengguna.unit?.nama ?? "—"}</span>
             <span className="text-on-surface-variant">Status</span>
-            <span className="text-on-surface">{pengguna.status.replace(/_/g, " ")}</span>
+            <span className="text-on-surface">{labelStatus(pengguna.status)}</span>
           </div>
           <p className="mt-4 rounded-lg bg-surface-container-low p-3 font-body-sm text-body-sm text-on-surface-variant">
             Perubahan peran langsung berlaku pada menu sidebar dan kebijakan RLS saat pengguna memuat ulang halaman.

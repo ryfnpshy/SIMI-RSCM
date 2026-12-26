@@ -1,6 +1,7 @@
 import { PageHeader } from "@/components/ui/PageHeader"
 import { Table } from "@/components/ui/Table"
 import { Badge } from "@/components/ui/Badge"
+import { labelStatus } from "@/components/ui/StatusBadge"
 import { requireProfil } from "@/lib/auth"
 import { daftarPeran, daftarUnit, ringkasan } from "@/lib/data"
 import { LABEL_PERAN } from "@/lib/nav"
@@ -74,7 +75,7 @@ export default async function PengaturanPage() {
           <p className="font-label-md text-label-md uppercase tracking-wide text-on-surface-variant">Sesi Aktif</p>
           <p className="mt-1 font-headline-sm text-headline-sm text-on-surface">{LABEL_PERAN[profil.role_id]}</p>
           <p className="font-body-sm text-body-sm text-on-surface-variant">
-            {profil.unit?.nama ?? "tanpa unit"} • status {profil.status}
+            {profil.unit?.nama ?? "tanpa unit"} • status {labelStatus(profil.status)}
           </p>
         </div>
         <div className="rounded-xl bg-surface-container-lowest p-4 shadow-card ring-1 ring-outline-variant/50">

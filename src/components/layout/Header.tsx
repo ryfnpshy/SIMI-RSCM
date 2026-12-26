@@ -2,11 +2,34 @@
 
 import { Bell, LogOut, Menu, Search } from "lucide-react"
 import Link from "next/link"
+import { usePathname, useSearchParams } from "next/navigation"
+import { Suspense } from "react"
 import { keluar } from "@/lib/actions/auth"
 import { AksiForm } from "@/components/ui/AksiForm"
 import { LABEL_PERAN } from "@/lib/nav"
 import { inisial } from "@/lib/utils"
 import type { Profil } from "@/lib/auth"
+
+function InputCari({ kata = "" }: { kata?: string }) {
+  return (
+    <input
+      key={kata}
+      name="q"
+      type="search"
+      defaultValue={kata}
+      placeholder="Cari kode unik, nama alat, batch..."
+      aria-label="Cari kode unik, nama alat, atau batch"
+      className="w-full rounded-lg bg-surface-container-low py-2 pl-10 pr-4 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/80 shadow-xs ring-1 ring-inset ring-outline-variant/50 transition-all focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary"
+    />
+  )
+}
+
+/** Kata kunci hanya dipertahankan di halaman hasil; di halaman lain kotak kosong. */
+function InputCariDariUrl() {
+  const pathname = usePathname()
+  const q = useSearchParams().get("q")
+  return <InputCari kata={pathname === "/cari" ? (q ?? "") : ""} />
+}
 
 export function Header({ profil, onMenuClick }: { profil: Profil; onMenuClick?: () => void }) {
   return (
@@ -25,13 +48,9 @@ export function Header({ profil, onMenuClick }: { profil: Profil; onMenuClick?: 
         <form action="/cari" className="hidden sm:block sm:w-80" method="get" role="search">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-outline" />
-            <input
-              name="q"
-              type="search"
-              placeholder="Cari kode unik, nama alat, batch..."
-              aria-label="Cari kode unik, nama alat, atau batch"
-              className="w-full rounded-lg bg-surface-container-low py-2 pl-10 pr-4 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/80 shadow-xs ring-1 ring-inset ring-outline-variant/50 transition-all focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary"
-            />
+            <Suspense fallback={<InputCari />}>
+              <InputCariDariUrl />
+            </Suspense>
           </div>
         </form>
 

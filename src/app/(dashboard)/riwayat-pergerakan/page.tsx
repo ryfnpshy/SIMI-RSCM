@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { PageHeader } from "@/components/ui/PageHeader"
-import { StatusBadge } from "@/components/ui/StatusBadge"
+import { labelStatus, rapikanKode, StatusBadge } from "@/components/ui/StatusBadge"
 import { Table } from "@/components/ui/Table"
 import { Badge } from "@/components/ui/Badge"
 import {
@@ -136,7 +136,7 @@ export default async function RiwayatPergerakanPage({
             header: "Asal → Tujuan",
             accessor: (row) => (
               <span className="font-body-sm text-body-sm">
-                {row.asal ?? "—"} <span className="text-on-surface-variant">→</span> {row.tujuan ?? "—"}
+                {rapikanKode(row.asal ?? "—")} <span className="text-on-surface-variant">→</span> {row.tujuan ?? "—"}
               </span>
             ),
           },
@@ -149,7 +149,12 @@ export default async function RiwayatPergerakanPage({
             ),
             className: "text-center",
           },
-          { header: "Keterangan", accessor: (row) => row.keterangan ?? "—" },
+          {
+            header: "Keterangan",
+            // baris Distribusi berisi status transaksi, bukan catatan bebas
+            accessor: (row) =>
+              row.jenis === "Distribusi" ? labelStatus(row.keterangan) : rapikanKode(row.keterangan ?? "—"),
+          },
           { header: "Petugas", accessor: (row) => row.pengguna ?? "—" },
         ]}
         data={gerak}
@@ -177,7 +182,7 @@ export default async function RiwayatPergerakanPage({
           { header: "Unit", accessor: (row) => row.unit?.nama ?? "—" },
           { header: "Status Baru", accessor: (row) => <StatusBadge status={row.status_baru} /> },
           { header: "Sumber", accessor: (row) => <Badge variant={SUMBER[row.sumber].variant}>{SUMBER[row.sumber].label}</Badge> },
-          { header: "Keterangan", accessor: (row) => row.keterangan ?? "—" },
+          { header: "Keterangan", accessor: (row) => rapikanKode(row.keterangan ?? "—") },
           { header: "Petugas", accessor: (row) => row.petugas?.nama ?? "—" },
         ]}
         data={riwayat}

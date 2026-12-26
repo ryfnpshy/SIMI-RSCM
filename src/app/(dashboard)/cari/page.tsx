@@ -2,6 +2,7 @@ import Link from "next/link"
 import { PageHeader } from "@/components/ui/PageHeader"
 import { Table } from "@/components/ui/Table"
 import { Badge } from "@/components/ui/Badge"
+import { labelTahap } from "@/components/ui/StatusBadge"
 import { daftarAlat, cariBatch, type RingkasAlat, type BarisBatch } from "@/lib/data"
 
 export default async function CariPage({
@@ -81,7 +82,7 @@ export default async function CariPage({
                 ),
               },
               { header: "Mesin", accessor: (row) => row.mesin },
-              { header: "Tahap", accessor: (row) => row.tahap.replace(/_/g, " ") },
+              { header: "Tahap", accessor: (row) => labelTahap(row.tahap) },
               {
                 header: "Verifikasi",
                 accessor: (row) =>
