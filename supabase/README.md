@@ -68,6 +68,21 @@ email dikonfirmasi (tautan aktivasi Supabase Auth).
 | Alat kedaluwarsa boleh masuk batch baru walau batch lamanya masih di `penyimpanan` | `alat_dalam_batch` |
 | Peran/status/unit hanya boleh diubah Admin | `trg_users_guard` |
 
+## Hak panggil fungsi
+
+Diatur di `20261226110000_hak_akses_fungsi.sql`:
+
+| Kelompok | Dapat dipanggil oleh |
+| --- | --- |
+| `api_*` | `authenticated` |
+| Fungsi yang dipakai kebijakan RLS dan view (`has_role`, `is_admin`, `current_unit_id`, `nama_pengguna`, `alat_dalam_batch`, `batch_terakhir_alat`, `hari_ini_wib`) | `authenticated` |
+| Fungsi internal dan fungsi trigger | hanya di dalam database |
+
+- Setiap migrasi yang menambah fungsi perlu menyertakan `revoke execute ... from
+  public, anon, authenticated`, lalu `grant execute ... to authenticated` bila
+  fungsinya dipakai aplikasi, RLS, atau view.
+- Bila migrasi lama dijalankan ulang, jalankan lagi file di atas sesudahnya.
+
 ## Kode error dari database
 
 Pesan exception diawali kode + `|`, misalnya `STOK_TIDAK_CUKUP|stok gudang tersedia 12, diminta 20`.
