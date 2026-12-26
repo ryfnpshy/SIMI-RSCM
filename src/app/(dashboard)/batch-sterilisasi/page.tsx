@@ -81,7 +81,7 @@ export default async function BatchSterilisasiPage() {
                     <Badge variant="default">Belum diuji</Badge>
                   ),
               },
-              { header: "Petugas", accessor: (row) => row.pembuat?.nama ?? "—" },
+              { header: "Petugas", accessor: (row) => row.pembuat ?? "—" },
             ]}
             data={batch}
             keyAccessor="id"

@@ -68,7 +68,7 @@ export default async function AlatMasukPage({
               },
               { header: "Sumber", accessor: (row) => rapikanKode(row.sumber) },
               { header: "Unit", accessor: (row) => row.unit?.nama ?? "—" },
-              { header: "Petugas", accessor: (row) => row.petugas?.nama ?? "—" },
+              { header: "Petugas", accessor: (row) => row.petugas ?? "—" },
             ]}
             data={masuk}
             keyAccessor="id"

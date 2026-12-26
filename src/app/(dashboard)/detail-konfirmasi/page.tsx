@@ -56,7 +56,7 @@ export default async function DetailKonfirmasiPage({
             <span className="text-on-surface-variant">Nomor BAST</span>
             <span className="text-on-surface">{transaksi.nomor_bast ?? "—"}</span>
             <span className="text-on-surface-variant">Petugas pengirim</span>
-            <span className="text-on-surface">{transaksi.petugas?.nama ?? "—"}</span>
+            <span className="text-on-surface">{transaksi.petugas ?? "—"}</span>
             <span className="text-on-surface-variant">Status</span>
             <span>
               {belumDikonfirmasi ? (
@@ -99,7 +99,7 @@ export default async function DetailKonfirmasiPage({
                   <span className="text-on-surface-variant">Keterangan</span>
                   <span className="text-on-surface">{konfirmasi.keterangan ?? "—"}</span>
                   <span className="text-on-surface-variant">Dikonfirmasi oleh</span>
-                  <span className="text-on-surface">{konfirmasi.petugas?.nama ?? "—"}</span>
+                  <span className="text-on-surface">{konfirmasi.petugas ?? "—"}</span>
                   <span className="text-on-surface-variant">Waktu</span>
                   <span className="text-on-surface">
                     {waktuWib(konfirmasi.created_at)}

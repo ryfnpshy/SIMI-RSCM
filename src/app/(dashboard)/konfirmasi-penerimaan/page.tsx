@@ -120,7 +120,7 @@ export default async function KonfirmasiPenerimaanPage({
                 accessor: (row) => (row.kondisi === "baik" ? <Badge variant="success">Baik</Badge> : <Badge variant="destructive">Rusak</Badge>),
               },
               { header: "Unit", accessor: (row) => row.transaksi?.tujuan?.nama ?? "—" },
-              { header: "Petugas", accessor: (row) => row.petugas?.nama ?? "—" },
+              { header: "Petugas", accessor: (row) => row.petugas ?? "—" },
             ]}
             data={riwayat}
             keyAccessor="id"

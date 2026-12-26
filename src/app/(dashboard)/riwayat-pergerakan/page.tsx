@@ -211,7 +211,7 @@ export default async function RiwayatPergerakanPage({
           { header: "Status Baru", accessor: (row) => <StatusBadge status={row.status_baru} /> },
           { header: "Sumber", accessor: (row) => <Badge variant={SUMBER[row.sumber].variant}>{SUMBER[row.sumber].label}</Badge> },
           { header: "Keterangan", accessor: (row) => rapikanKode(row.keterangan ?? "—") },
-          { header: "Petugas", accessor: (row) => row.petugas?.nama ?? "—" },
+          { header: "Petugas", accessor: (row) => row.petugas ?? "—" },
         ]}
         data={riwayat}
         keyAccessor="id"

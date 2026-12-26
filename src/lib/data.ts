@@ -113,14 +113,14 @@ export type BarisMasuk = {
   nomor_bast: string | null
   alat: { kode_unik: string; nama: string; satuan: string } | null
   unit: { nama: string } | null
-  petugas: { nama: string } | null
+  petugas: string | null
 }
 
 export async function daftarMasuk(batas = 50) {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from("transaksi_masuk")
-    .select("id, nomor, jumlah, tanggal, sumber, nomor_bast, alat:alat(kode_unik, nama, satuan), unit:units(nama), petugas:users(nama)")
+    .select("id, nomor, jumlah, tanggal, sumber, nomor_bast, alat:alat(kode_unik, nama, satuan), unit:units(nama), petugas:nama_petugas")
     .order("created_at", { ascending: false })
     .limit(batas)
   if (error) throw new Error(error.message)
@@ -137,14 +137,14 @@ export type BarisKeluar = {
   alat: { kode_unik: string; nama: string; satuan: string } | null
   asal: { nama: string } | null
   tujuan: { nama: string } | null
-  petugas: { nama: string } | null
+  petugas: string | null
 }
 
 export async function daftarKeluar(status?: BarisKeluar["status"], batas = 50) {
   const supabase = await createClient()
   let kueri = supabase
     .from("transaksi_keluar")
-    .select("id, nomor, jumlah, tanggal, status, nomor_bast, alat:alat(kode_unik, nama, satuan), asal:units!transaksi_keluar_unit_asal_id_fkey(nama), tujuan:units!transaksi_keluar_unit_tujuan_id_fkey(nama), petugas:users(nama)")
+    .select("id, nomor, jumlah, tanggal, status, nomor_bast, alat:alat(kode_unik, nama, satuan), asal:units!transaksi_keluar_unit_asal_id_fkey(nama), tujuan:units!transaksi_keluar_unit_tujuan_id_fkey(nama), petugas:nama_petugas")
     .order("created_at", { ascending: false })
     .limit(batas)
   if (status) kueri = kueri.eq("status", status)
@@ -157,7 +157,7 @@ export async function detailKeluar(id: string) {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from("transaksi_keluar")
-    .select("id, nomor, jumlah, tanggal, status, nomor_bast, alat:alat(kode_unik, nama, satuan), asal:units!transaksi_keluar_unit_asal_id_fkey(nama), tujuan:units!transaksi_keluar_unit_tujuan_id_fkey(nama), petugas:users(nama)")
+    .select("id, nomor, jumlah, tanggal, status, nomor_bast, alat:alat(kode_unik, nama, satuan), asal:units!transaksi_keluar_unit_asal_id_fkey(nama), tujuan:units!transaksi_keluar_unit_tujuan_id_fkey(nama), petugas:nama_petugas")
     .eq("id", id)
     .maybeSingle()
   if (error) throw new Error(error.message)
@@ -173,7 +173,7 @@ export type BarisKonfirmasi = {
   keterangan: string | null
   created_at: string
   transaksi: BarisKeluar | null
-  petugas: { nama: string } | null
+  petugas: string | null
 }
 
 export async function daftarKonfirmasi(batas = 50) {
@@ -181,7 +181,7 @@ export async function daftarKonfirmasi(batas = 50) {
   const { data, error } = await supabase
     .from("konfirmasi_penerimaan")
     .select(
-      "id, jumlah_dikirim, jumlah_diterima, jumlah_selisih, kondisi, keterangan, created_at, petugas:users(nama), transaksi:transaksi_keluar(id, nomor, jumlah, tanggal, status, nomor_bast, alat:alat(kode_unik, nama, satuan), asal:units!transaksi_keluar_unit_asal_id_fkey(nama), tujuan:units!transaksi_keluar_unit_tujuan_id_fkey(nama), petugas:users(nama))"
+      "id, jumlah_dikirim, jumlah_diterima, jumlah_selisih, kondisi, keterangan, created_at, petugas:nama_petugas, transaksi:transaksi_keluar(id, nomor, jumlah, tanggal, status, nomor_bast, alat:alat(kode_unik, nama, satuan), asal:units!transaksi_keluar_unit_asal_id_fkey(nama), tujuan:units!transaksi_keluar_unit_tujuan_id_fkey(nama), petugas:nama_petugas)"
     )
     .order("created_at", { ascending: false })
     .limit(batas)
@@ -198,7 +198,7 @@ export type BarisRiwayat = {
   created_at: string
   alat: { kode_unik: string; nama: string } | null
   unit: { nama: string } | null
-  petugas: { nama: string } | null
+  petugas: string | null
 }
 
 export type FilterRiwayat = {
@@ -227,7 +227,7 @@ export async function daftarRiwayat(filter: FilterRiwayat = {}) {
   const supabase = await createClient()
   let kueri = supabase
     .from("riwayat_status")
-    .select("id, status_lama, status_baru, keterangan, sumber, created_at, alat:alat(kode_unik, nama), unit:units(nama), petugas:users(nama)")
+    .select("id, status_lama, status_baru, keterangan, sumber, created_at, alat:alat(kode_unik, nama), unit:units(nama), petugas:nama_petugas")
     .order("created_at", { ascending: false })
     .limit(filter.batas ?? 60)
 
@@ -299,14 +299,14 @@ export type BarisBatch = {
   catatan: string | null
   mulai_at: string
   selesai_at: string | null
-  pembuat: { nama: string } | null
+  pembuat: string | null
 }
 
 export async function daftarBatch(batas = 30) {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from("batch_sterilisasi")
-    .select("id, nomor, mesin, tahap, indikator_bowie_dick, indikator_biologis, hasil_verifikasi, catatan, mulai_at, selesai_at, pembuat:users(nama)")
+    .select("id, nomor, mesin, tahap, indikator_bowie_dick, indikator_biologis, hasil_verifikasi, catatan, mulai_at, selesai_at, pembuat:nama_petugas")
     .order("created_at", { ascending: false })
     .limit(batas)
   if (error) throw new Error(error.message)
@@ -318,7 +318,7 @@ export async function cariBatch(cari: string, batas = 20) {
   const q = `%${cari.trim()}%`
   const { data, error } = await supabase
     .from("batch_sterilisasi")
-    .select("id, nomor, mesin, tahap, indikator_bowie_dick, indikator_biologis, hasil_verifikasi, catatan, mulai_at, selesai_at, pembuat:users(nama)")
+    .select("id, nomor, mesin, tahap, indikator_bowie_dick, indikator_biologis, hasil_verifikasi, catatan, mulai_at, selesai_at, pembuat:nama_petugas")
     .or(`nomor.ilike.${q},mesin.ilike.${q}`)
     .order("created_at", { ascending: false })
     .limit(batas)
@@ -330,14 +330,14 @@ export async function detailBatch(id: string) {  const supabase = await createCl
   const { data, error } = await supabase
     .from("batch_sterilisasi")
     .select(
-      "id, nomor, mesin, tahap, indikator_bowie_dick, indikator_biologis, hasil_verifikasi, catatan, mulai_at, selesai_at, pembuat:users(nama), log:sterilisasi_log(id, tahap, jumlah, catatan, created_at, alat:alat(kode_unik, nama), petugas:users(nama))"
+      "id, nomor, mesin, tahap, indikator_bowie_dick, indikator_biologis, hasil_verifikasi, catatan, mulai_at, selesai_at, pembuat:nama_petugas, log:sterilisasi_log(id, tahap, jumlah, catatan, created_at, alat:alat(kode_unik, nama), petugas:nama_petugas)"
     )
     .eq("id", id)
     .order("id", { referencedTable: "log" })
     .maybeSingle()
   if (error) throw new Error(error.message)
   return data as unknown as (BarisBatch & {
-    log: { id: number; tahap: string; jumlah: number; catatan: string | null; created_at: string; alat: { kode_unik: string; nama: string } | null; petugas: { nama: string } | null }[]
+    log: { id: number; tahap: string; jumlah: number; catatan: string | null; created_at: string; alat: { kode_unik: string; nama: string } | null; petugas: string | null }[]
   }) | null
 }
 

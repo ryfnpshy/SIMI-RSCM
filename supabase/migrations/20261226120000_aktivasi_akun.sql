@@ -1,4 +1,6 @@
--- Aktivasi akun oleh Admin Inventori. Jalankan SETELAH 20261226110000.
+-- Aktivasi akun oleh Admin Inventori. Jalankan SETELAH 20261226110000 dan SEBELUM
+-- deploy. Pengelolaan pengguna ditunda sampai deploy selesai, karena form aplikasi
+-- versi sebelumnya belum mengenal akun tanpa peran.
 -- 1) Akun baru berstatus menunggu_aktivasi tanpa peran dan unit. Admin yang
 --    menetapkan peran dan mengaktifkannya setelah email dikonfirmasi.
 -- 2) Peran dan unit hanya berlaku untuk akun berstatus aktif, termasuk di RLS.

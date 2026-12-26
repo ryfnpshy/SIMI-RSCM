@@ -17,7 +17,7 @@ type LogBaris = {
   catatan: string | null
   created_at: string
   alat: { kode_unik: string; nama: string } | null
-  petugas: { nama: string } | null
+  petugas: string | null
 }
 
 export default async function DetailBatchPage({
@@ -188,7 +188,7 @@ export default async function DetailBatchPage({
                 ),
               },
               { header: "Nama Alat", accessor: (row) => row.alat?.nama ?? "—" },
-              { header: "Petugas", accessor: (row) => row.petugas?.nama ?? "—" },
+              { header: "Petugas", accessor: (row) => row.petugas ?? "—" },
               { header: "Catatan", accessor: (row) => row.catatan ?? "—" },
             ]}
             data={(batch.log ?? []) as LogBaris[]}
