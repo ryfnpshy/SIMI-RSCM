@@ -295,6 +295,7 @@ export async function detailBatch(id: string) {  const supabase = await createCl
       "id, nomor, mesin, tahap, indikator_bowie_dick, indikator_biologis, hasil_verifikasi, catatan, mulai_at, selesai_at, pembuat:users(nama), log:sterilisasi_log(id, tahap, jumlah, catatan, created_at, alat:alat(kode_unik, nama), petugas:users(nama))"
     )
     .eq("id", id)
+    .order("id", { referencedTable: "log" })
     .maybeSingle()
   if (error) throw new Error(error.message)
   return data as unknown as (BarisBatch & {
