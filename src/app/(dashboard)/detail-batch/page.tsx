@@ -36,8 +36,8 @@ export default async function DetailBatchPage({
   return (
     <div className="flex w-full flex-col">
       <PageHeader
-        judul={`Batch ${batch.nomor}`}
-        deskripsi={`Mesin ${batch.mesin} • dibentuk ${new Date(batch.mulai_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}`}
+        judul={batch.nomor}
+        deskripsi={`Mesin: ${batch.mesin} • dibentuk ${new Date(batch.mulai_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}`}
         remah={[
           { label: "Dashboard", href: "/dashboard" },
           { label: "Batch Sterilisasi", href: "/batch-sterilisasi" },
