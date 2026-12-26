@@ -7,6 +7,7 @@ import { aktifkanPengguna } from "@/lib/actions/administrasi"
 import { AksiForm } from "@/components/ui/AksiForm"
 import { daftarPeran, daftarUnit, penggunaById } from "@/lib/data"
 import { LABEL_PERAN } from "@/lib/nav"
+import { idValid, tanggalSingkat } from "@/lib/utils"
 
 export default async function DetailPenggunaPage({
   searchParams,
@@ -14,7 +15,7 @@ export default async function DetailPenggunaPage({
   searchParams: Promise<{ id?: string; error?: string }>
 }) {
   const { id, error } = await searchParams
-  if (!id) notFound()
+  if (!idValid(id)) notFound()
 
   const [pengguna, unit, peran] = await Promise.all([penggunaById(id), daftarUnit(), daftarPeran()])
   if (!pengguna) notFound()
@@ -23,7 +24,7 @@ export default async function DetailPenggunaPage({
     <div className="flex w-full flex-col">
       <PageHeader
         judul="Kelola Pengguna"
-        deskripsi={`${pengguna.email} • terdaftar sejak ${new Date(pengguna.created_at).toLocaleDateString("id-ID", { dateStyle: "medium" })}`}
+        deskripsi={`${pengguna.email} • terdaftar sejak ${tanggalSingkat(pengguna.created_at)}`}
         remah={[
           { label: "Dashboard", href: "/dashboard" },
           { label: "Manajemen Pengguna", href: "/manajemen-pengguna" },

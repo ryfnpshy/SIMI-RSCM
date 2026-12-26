@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 import { PageHeader } from "@/components/ui/PageHeader"
 import { Table } from "@/components/ui/Table"
 import { laporanById, ringkasanLaporan, type RingkasanLaporan } from "@/lib/data"
-import { rupiah, tanggalSingkat } from "@/lib/utils"
+import { idValid, rupiah, tanggalSingkat, waktuWib } from "@/lib/utils"
 import { LABEL_LAPORAN } from "@/lib/laporan"
 
 function Kartu({ label, nilai, catatan }: { label: string; nilai: string | number; catatan?: string }) {
@@ -22,7 +22,7 @@ export default async function DetailLaporanPage({
   searchParams: Promise<{ id?: string }>
 }) {
   const { id } = await searchParams
-  if (!id) notFound()
+  if (!idValid(id)) notFound()
 
   const laporan = await laporanById(id)
   if (!laporan) notFound()
@@ -90,7 +90,7 @@ export default async function DetailLaporanPage({
           <div className="mb-6 flex items-center justify-between rounded-xl bg-surface-container-lowest p-4 shadow-card ring-1 ring-outline-variant/50">
             <h2 className="font-headline-sm text-headline-sm text-on-surface">Sebaran Stok per Unit</h2>
             <span className="font-body-sm text-body-sm text-on-surface-variant">
-              Disusun oleh {laporan.pembuat?.nama ?? "—"} • {new Date(laporan.created_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}
+              Disusun oleh {laporan.pembuat?.nama ?? "—"} • {waktuWib(laporan.created_at)}
             </span>
           </div>
 

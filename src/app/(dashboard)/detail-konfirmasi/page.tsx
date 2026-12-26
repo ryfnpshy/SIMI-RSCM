@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/ui/PageHeader"
 import { Badge } from "@/components/ui/Badge"
 import { labelStatus } from "@/components/ui/StatusBadge"
 import { daftarKonfirmasi, detailKeluar } from "@/lib/data"
-import { tanggalSingkat } from "@/lib/utils"
+import { idValid, tanggalSingkat, waktuWib } from "@/lib/utils"
 
 export default async function DetailKonfirmasiPage({
   searchParams,
@@ -13,7 +13,7 @@ export default async function DetailKonfirmasiPage({
   searchParams: Promise<{ id?: string }>
 }) {
   const { id } = await searchParams
-  if (!id) notFound()
+  if (!idValid(id)) notFound()
 
   const transaksi = await detailKeluar(id)
   if (!transaksi) notFound()
@@ -102,7 +102,7 @@ export default async function DetailKonfirmasiPage({
                   <span className="text-on-surface">{konfirmasi.petugas?.nama ?? "—"}</span>
                   <span className="text-on-surface-variant">Waktu</span>
                   <span className="text-on-surface">
-                    {new Date(konfirmasi.created_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}
+                    {waktuWib(konfirmasi.created_at)}
                   </span>
                 </div>
               ) : (

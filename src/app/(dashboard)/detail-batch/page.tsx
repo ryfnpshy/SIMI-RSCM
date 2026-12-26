@@ -7,6 +7,7 @@ import { labelTahap, TAHAP_VERIFIKASI, URUTAN_TAHAP } from "@/components/ui/Stat
 import { AksiForm } from "@/components/ui/AksiForm"
 import { majukanBatch } from "@/lib/actions/sterilisasi"
 import { detailBatch } from "@/lib/data"
+import { idValid, waktuWib } from "@/lib/utils"
 import { FormVerifikasi } from "./FormVerifikasi"
 
 type LogBaris = {
@@ -25,7 +26,7 @@ export default async function DetailBatchPage({
   searchParams: Promise<{ id?: string; status?: string; error?: string }>
 }) {
   const { id, status, error } = await searchParams
-  if (!id) notFound()
+  if (!idValid(id)) notFound()
 
   const batch = await detailBatch(id)
   if (!batch) notFound()
@@ -45,7 +46,7 @@ export default async function DetailBatchPage({
     <div className="flex w-full flex-col">
       <PageHeader
         judul={batch.nomor}
-        deskripsi={`Mesin: ${batch.mesin} • dibentuk ${new Date(batch.mulai_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}`}
+        deskripsi={`Mesin: ${batch.mesin} • dibentuk ${waktuWib(batch.mulai_at)}`}
         remah={[
           { label: "Dashboard", href: "/dashboard" },
           { label: "Batch Sterilisasi", href: "/batch-sterilisasi" },
@@ -177,7 +178,7 @@ export default async function DetailBatchPage({
             columns={[
               {
                 header: "Waktu",
-                accessor: (row) => new Date(row.created_at).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" }),
+                accessor: (row) => waktuWib(row.created_at, "short"),
               },
               { header: "Tahap", accessor: (row) => labelTahap(row.tahap) },
               {

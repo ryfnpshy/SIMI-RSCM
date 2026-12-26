@@ -34,7 +34,7 @@ function InputCariDariUrl() {
 export function Header({ profil, onMenuClick }: { profil: Profil; onMenuClick?: () => void }) {
   return (
     <header className="sticky top-0 z-30 w-full border-b border-outline-variant/60 bg-surface/85 backdrop-blur supports-[backdrop-filter]:bg-surface/70">
-      <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-3 px-4 sm:h-16 sm:flex-nowrap sm:px-6">
         {/* Mobile menu button */}
         <button
           className="rounded-lg p-2 text-on-surface-variant transition-colors hover:bg-surface-container lg:hidden"
@@ -44,8 +44,8 @@ export function Header({ profil, onMenuClick }: { profil: Profil; onMenuClick?: 
           <Menu className="h-6 w-6" />
         </button>
 
-        {/* Search */}
-        <form action="/cari" className="hidden sm:block sm:w-80" method="get" role="search">
+        {/* Search: baris kedua di layar sempit, sejajar mulai sm */}
+        <form action="/cari" className="order-last w-full pb-3 sm:order-none sm:w-80 sm:pb-0" method="get" role="search">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-outline" />
             <Suspense fallback={<InputCari />}>

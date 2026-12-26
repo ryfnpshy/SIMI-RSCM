@@ -201,13 +201,51 @@ export type BarisRiwayat = {
   petugas: { nama: string } | null
 }
 
-export async function daftarRiwayat(batas = 60) {
+export type FilterRiwayat = {
+  kode?: string
+  unit?: string
+  /** Tanggal YYYY-MM-DD menurut WIB, keduanya inklusif. */
+  mulai?: string
+  selesai?: string
+  batas?: number
+}
+
+/** Buang karakter yang punya arti khusus di sintaks filter `or` PostgREST. */
+function bersihkanKata(kata: string | undefined) {
+  return kata?.replace(/[,()]/g, " ").trim() ?? ""
+}
+
+/** Awal dan akhir hari WIB sebagai timestamptz. */
+function batasHariWib(mulai?: string, selesai?: string) {
+  return {
+    dari: mulai ? `${mulai}T00:00:00+07:00` : null,
+    sampai: selesai ? `${selesai}T23:59:59.999999+07:00` : null,
+  }
+}
+
+export async function daftarRiwayat(filter: FilterRiwayat = {}) {
   const supabase = await createClient()
-  const { data, error } = await supabase
+  let kueri = supabase
     .from("riwayat_status")
     .select("id, status_lama, status_baru, keterangan, sumber, created_at, alat:alat(kode_unik, nama), unit:units(nama), petugas:users(nama)")
     .order("created_at", { ascending: false })
-    .limit(batas)
+    .limit(filter.batas ?? 60)
+
+  const kode = bersihkanKata(filter.kode)
+  if (kode) {
+    const alat = await supabase.from("alat").select("id").or(`kode_unik.ilike.%${kode}%,nama.ilike.%${kode}%`)
+    if (alat.error) throw new Error(alat.error.message)
+    // nomor transaksi/batch tidak punya kolom sendiri di sini, hanya tertulis di keterangan
+    const syarat = [`keterangan.ilike.%${kode}%`]
+    if (alat.data.length) syarat.push(`alat_id.in.(${alat.data.map((item) => item.id).join(",")})`)
+    kueri = kueri.or(syarat.join(","))
+  }
+  if (filter.unit) kueri = kueri.eq("unit_id", filter.unit)
+  const { dari, sampai } = batasHariWib(filter.mulai, filter.selesai)
+  if (dari) kueri = kueri.gte("created_at", dari)
+  if (sampai) kueri = kueri.lte("created_at", sampai)
+
+  const { data, error } = await kueri
   if (error) throw new Error(error.message)
   return (data ?? []) as unknown as BarisRiwayat[]
 }
@@ -229,13 +267,7 @@ export type BarisGerak = {
 }
 
 /** Riwayat pergerakan lintas transaksi (UC-02): masuk, keluar, konfirmasi. */
-export async function daftarRiwayatGerak(filter: {
-  kode?: string
-  unit?: string
-  mulai?: string
-  selesai?: string
-  batas?: number
-} = {}) {
+export async function daftarRiwayatGerak(filter: FilterRiwayat = {}) {
   const supabase = await createClient()
   let kueri = supabase
     .from("v_riwayat_gerak")
@@ -243,15 +275,13 @@ export async function daftarRiwayatGerak(filter: {
     .order("waktu", { ascending: false })
     .limit(filter.batas ?? 100)
 
-  const syarat: string[] = []
-  const kode = filter.kode?.replace(/[,()]/g, " ").trim()
-  if (kode) {
-    syarat.push(`kode_unik.ilike.%${kode}%`, `nama_alat.ilike.%${kode}%`, `nomor.ilike.%${kode}%`)
-  }
-  if (filter.unit) syarat.push(`asal_id.eq.${filter.unit}`, `tujuan_id.eq.${filter.unit}`)
-  if (syarat.length) kueri = kueri.or(syarat.join(","))
-  if (filter.mulai) kueri = kueri.gte("waktu", filter.mulai)
-  if (filter.selesai) kueri = kueri.lte("waktu", `${filter.selesai}T23:59:59`)
+  // dua .or() terpisah digabung dengan DAN: kata kunci cocok dan unitnya sesuai
+  const kode = bersihkanKata(filter.kode)
+  if (kode) kueri = kueri.or(`kode_unik.ilike.%${kode}%,nama_alat.ilike.%${kode}%,nomor.ilike.%${kode}%`)
+  if (filter.unit) kueri = kueri.or(`asal_id.eq.${filter.unit},tujuan_id.eq.${filter.unit}`)
+  const { dari, sampai } = batasHariWib(filter.mulai, filter.selesai)
+  if (dari) kueri = kueri.gte("waktu", dari)
+  if (sampai) kueri = kueri.lte("waktu", sampai)
 
   const { data, error } = await kueri
   if (error) throw new Error(error.message)
