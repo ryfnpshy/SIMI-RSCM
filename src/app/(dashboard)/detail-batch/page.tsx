@@ -114,7 +114,7 @@ export default async function DetailBatchPage({
                 type="submit"
               >
                 <span className="material-symbols-outlined text-base">restart_alt</span>
-                Restrerilisasi (kembali ke Pencucian)
+                Resterilisasi (kembali ke Pencucian)
               </button>
             </AksiForm>
           )}
