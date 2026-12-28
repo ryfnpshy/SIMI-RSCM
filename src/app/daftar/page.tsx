@@ -80,8 +80,7 @@ export default function DaftarPage() {
         </form>
 
         <p className="font-body-sm text-body-sm text-on-surface-variant">
-          Peran (Admin/Petugas) dan unit kerja ditetapkan Admin Inventori setelah email dikonfirmasi. Pengguna pertama
-          sistem otomatis menjadi Admin Inventori aktif.
+          Setelah email dikonfirmasi, Admin Inventori menetapkan peran dan unit kerja, lalu mengaktifkan akun Anda.
         </p>
 
         <Link className="inline-flex items-center gap-1 font-label-md text-label-md text-primary hover:underline" href="/login">

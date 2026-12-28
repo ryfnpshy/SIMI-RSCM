@@ -1,6 +1,7 @@
 import { FormProfil } from "./FormProfil"
 import { PageHeader } from "@/components/ui/PageHeader"
 import { Badge } from "@/components/ui/Badge"
+import { labelStatus } from "@/components/ui/StatusBadge"
 import { requireProfil } from "@/lib/auth"
 import { LABEL_PERAN } from "@/lib/nav"
 
@@ -32,7 +33,7 @@ export default async function ProfilPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="info">{LABEL_PERAN[profil.role_id]}</Badge>
           <Badge variant="default">{profil.unit?.nama ?? "Tanpa unit"}</Badge>
-          <Badge variant={profil.status === "aktif" ? "success" : "warning"}>{profil.status.replace(/_/g, " ")}</Badge>
+          <Badge variant={profil.status === "aktif" ? "success" : "warning"}>{labelStatus(profil.status)}</Badge>
         </div>
       </section>
 

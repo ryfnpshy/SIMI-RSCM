@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/Badge"
 import { labelTahap } from "@/components/ui/StatusBadge"
 import { requireProfil } from "@/lib/auth"
 import { daftarBatch, daftarKeluar, daftarNotifikasi, ringkasan, type BarisKeluar } from "@/lib/data"
-import { LABEL_PERAN } from "@/lib/nav"
+import { LABEL_PERAN, peranUntukRute } from "@/lib/nav"
 import { rupiah, tanggalSingkat } from "@/lib/utils"
 
 const TONE: Record<BarisKeluar["status"], { label: string; variant: "success" | "warning" | "destructive" | "default" }> = {
@@ -51,6 +51,7 @@ export default async function DashboardPage({
     daftarBatch(5),
     daftarNotifikasi(),
   ])
+  const bolehDistribusi = peranUntukRute("/alat-keluar")?.includes(profil.role_id) ?? false
 
   return (
     <div className="flex w-full flex-col">
@@ -102,10 +103,12 @@ export default async function DashboardPage({
               <h2 className="font-headline-sm text-headline-sm text-on-surface">Distribusi Terakhir</h2>
               <p className="font-body-sm text-body-sm text-on-surface-variant">6 transaksi keluar terbaru</p>
             </div>
-            <Link className="flex items-center gap-1.5 rounded-lg bg-surface-container px-3 py-2 font-label-lg text-label-lg text-on-surface transition-colors hover:bg-surface-container-high" href="/alat-keluar">
-              <span className="material-symbols-outlined text-base">add</span>
-              Distribusi
-            </Link>
+            {bolehDistribusi && (
+              <Link className="flex items-center gap-1.5 rounded-lg bg-surface-container px-3 py-2 font-label-lg text-label-lg text-on-surface transition-colors hover:bg-surface-container-high" href="/alat-keluar">
+                <span className="material-symbols-outlined text-base">add</span>
+                Distribusi
+              </Link>
+            )}
           </div>
           <Table<BarisKeluar>
             columns={[

@@ -54,9 +54,9 @@ Semua akun memakai domain `@rscm.local` (kredensial seed ada di
 | Petugas Unit Medis | `unit@rscm.local` | `Unit123!` |
 | Petugas Sterilisasi | `cssd@rscm.local` | `Cssd123!` |
 
-Registrasi mandiri (`/daftar`) tersedia: pengguna pertama otomatis jadi Admin
-Inventori aktif, pengguna berikutnya berstatus `menunggu_aktivasi` sampai email
-dikonfirmasi.
+Registrasi mandiri (`/daftar`) tersedia: akun baru berstatus `menunggu_aktivasi`
+sampai Admin Inventori menetapkan peran dan mengaktifkannya. Cara menetapkan Admin
+pertama pada database kosong ada di `supabase/README.md`.
 
 ## Laporan Uji Coba per Peran
 

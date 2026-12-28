@@ -161,7 +161,7 @@ export default function LoginPage() {
                       </div>
                       <div className="flex items-center gap-1.5 px-2 py-1 rounded text-on-surface font-label-md">
                         <span className="w-1.5 h-1.5 rounded-full bg-secondary" />
-                        <span>Petugas CSSD</span>
+                        <span>Petugas Sterilisasi</span>
                       </div>
                       <div className="flex items-center gap-1.5 px-2 py-1 rounded text-on-surface font-label-md">
                         <span className="w-1.5 h-1.5 rounded-full bg-tertiary" />

@@ -1,5 +1,6 @@
 import { FormMasuk } from "./FormMasuk"
 import { PageHeader } from "@/components/ui/PageHeader"
+import { rapikanKode } from "@/components/ui/StatusBadge"
 import { Table } from "@/components/ui/Table"
 import { daftarAlat, daftarMasuk, daftarUnit, type BarisMasuk } from "@/lib/data"
 import { tanggalSingkat } from "@/lib/utils"
@@ -65,9 +66,9 @@ export default async function AlatMasukPage({
                 ),
                 className: "text-center",
               },
-              { header: "Sumber", accessor: (row) => row.sumber.replace(/_/g, " ") },
+              { header: "Sumber", accessor: (row) => rapikanKode(row.sumber) },
               { header: "Unit", accessor: (row) => row.unit?.nama ?? "—" },
-              { header: "Petugas", accessor: (row) => row.petugas?.nama ?? "—" },
+              { header: "Petugas", accessor: (row) => row.petugas ?? "—" },
             ]}
             data={masuk}
             keyAccessor="id"

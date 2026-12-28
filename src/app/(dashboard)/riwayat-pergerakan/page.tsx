@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { PageHeader } from "@/components/ui/PageHeader"
-import { StatusBadge } from "@/components/ui/StatusBadge"
+import { labelStatus, rapikanKode, StatusBadge } from "@/components/ui/StatusBadge"
 import { Table } from "@/components/ui/Table"
 import { Badge } from "@/components/ui/Badge"
 import {
@@ -10,7 +10,7 @@ import {
   type BarisGerak,
   type BarisRiwayat,
 } from "@/lib/data"
-import { tanggalSingkat } from "@/lib/utils"
+import { idValid, tanggalSingkat, tanggalValid, waktuWib } from "@/lib/utils"
 
 const SUMBER: Record<BarisRiwayat["sumber"], { label: string; variant: "info" | "success" | "warning" }> = {
   manual: { label: "Manual", variant: "info" },
@@ -32,13 +32,27 @@ export default async function RiwayatPergerakanPage({
 }: {
   searchParams: Promise<{ kode?: string; unit?: string; mulai?: string; selesai?: string }>
 }) {
-  const { kode, unit, mulai, selesai } = await searchParams
+  const param = await searchParams
+  // nilai yang bentuknya salah di URL diabaikan supaya tidak ditolak database
+  const kode = typeof param.kode === "string" ? param.kode.trim() : ""
+  const unit = idValid(param.unit) ? param.unit : undefined
+  const mulai = tanggalValid(param.mulai) ? param.mulai : undefined
+  const selesai = tanggalValid(param.selesai) ? param.selesai : undefined
+  const rentangTerbalik = Boolean(mulai && selesai && selesai < mulai)
+
+  const filter = { kode, unit, mulai, selesai }
   const [gerak, riwayat, unitList] = await Promise.all([
-    daftarRiwayatGerak({ kode, unit, mulai, selesai, batas: 100 }),
-    daftarRiwayat(80),
+    rentangTerbalik ? [] : daftarRiwayatGerak({ ...filter, batas: 100 }),
+    rentangTerbalik ? [] : daftarRiwayat({ ...filter, batas: 80 }),
     daftarUnit(),
   ])
   const adaFilter = Boolean(kode || unit || mulai || selesai)
+  const pesanKosong = (tanpaFilter: string) =>
+    rentangTerbalik
+      ? "Perbaiki rentang tanggal untuk menampilkan catatan."
+      : adaFilter
+        ? "Tidak ada catatan yang sesuai filter."
+        : tanpaFilter
 
   return (
     <div className="flex w-full flex-col">
@@ -57,7 +71,7 @@ export default async function RiwayatPergerakanPage({
           <label className="font-label-md text-label-md text-on-surface-variant" htmlFor="kode">
             Kode Unik / Nama / Nomor
           </label>
-          <input className={kelasInput} defaultValue={kode ?? ""} id="kode" name="kode" placeholder="mis. ALT-BDH-001" />
+          <input className={kelasInput} defaultValue={kode} id="kode" name="kode" placeholder="mis. ALT-BDH-001" />
         </div>
         <div className="flex min-w-[10rem] flex-col gap-1.5">
           <label className="font-label-md text-label-md text-on-surface-variant" htmlFor="unit">
@@ -98,6 +112,15 @@ export default async function RiwayatPergerakanPage({
         )}
       </form>
 
+      {rentangTerbalik && (
+        <div
+          className="mb-6 rounded-lg bg-error-container px-4 py-3 font-body-md text-body-md text-on-error-container"
+          role="alert"
+        >
+          Tanggal selesai tidak boleh sebelum tanggal mulai.
+        </div>
+      )}
+
       <div className="mb-3 flex items-center justify-between">
         <h2 className="font-headline-sm text-headline-sm text-on-surface">Pergerakan Alat</h2>
         <span className="font-body-sm text-body-sm text-on-surface-variant">
@@ -108,7 +131,7 @@ export default async function RiwayatPergerakanPage({
         columns={[
           {
             header: "Waktu",
-            accessor: (row) => new Date(row.waktu).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }),
+            accessor: (row) => waktuWib(row.waktu),
           },
           {
             header: "Jenis",
@@ -136,7 +159,7 @@ export default async function RiwayatPergerakanPage({
             header: "Asal → Tujuan",
             accessor: (row) => (
               <span className="font-body-sm text-body-sm">
-                {row.asal ?? "—"} <span className="text-on-surface-variant">→</span> {row.tujuan ?? "—"}
+                {rapikanKode(row.asal ?? "—")} <span className="text-on-surface-variant">→</span> {row.tujuan ?? "—"}
               </span>
             ),
           },
@@ -149,23 +172,33 @@ export default async function RiwayatPergerakanPage({
             ),
             className: "text-center",
           },
-          { header: "Keterangan", accessor: (row) => row.keterangan ?? "—" },
+          {
+            header: "Keterangan",
+            // baris Distribusi berisi status transaksi, bukan catatan bebas
+            accessor: (row) =>
+              row.jenis === "Distribusi" ? labelStatus(row.keterangan) : rapikanKode(row.keterangan ?? "—"),
+          },
           { header: "Petugas", accessor: (row) => row.pengguna ?? "—" },
         ]}
         data={gerak}
         keyAccessor="id"
-        emptyMessage={adaFilter ? "Tidak ada catatan yang sesuai filter." : "Belum ada pergerakan transaksi."}
+        emptyMessage={pesanKosong("Belum ada pergerakan transaksi.")}
       />
 
-      <div className="mt-8 mb-3">
-        <h2 className="font-headline-sm text-headline-sm text-on-surface">Perubahan Status</h2>
-        <p className="font-body-sm text-body-sm text-on-surface-variant">Jejak status stok alat per unit.</p>
+      <div className="mt-8 mb-3 flex items-center justify-between gap-3">
+        <div>
+          <h2 className="font-headline-sm text-headline-sm text-on-surface">Perubahan Status</h2>
+          <p className="font-body-sm text-body-sm text-on-surface-variant">Jejak status stok alat per unit.</p>
+        </div>
+        <span className="font-body-sm text-body-sm text-on-surface-variant">
+          {riwayat.length} perubahan{adaFilter ? " sesuai filter" : ""}
+        </span>
       </div>
       <Table<BarisRiwayat>
         columns={[
           {
             header: "Waktu",
-            accessor: (row) => new Date(row.created_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }),
+            accessor: (row) => waktuWib(row.created_at),
           },
           {
             header: "Kode Unik",
@@ -177,12 +210,12 @@ export default async function RiwayatPergerakanPage({
           { header: "Unit", accessor: (row) => row.unit?.nama ?? "—" },
           { header: "Status Baru", accessor: (row) => <StatusBadge status={row.status_baru} /> },
           { header: "Sumber", accessor: (row) => <Badge variant={SUMBER[row.sumber].variant}>{SUMBER[row.sumber].label}</Badge> },
-          { header: "Keterangan", accessor: (row) => row.keterangan ?? "—" },
-          { header: "Petugas", accessor: (row) => row.petugas?.nama ?? "—" },
+          { header: "Keterangan", accessor: (row) => rapikanKode(row.keterangan ?? "—") },
+          { header: "Petugas", accessor: (row) => row.petugas ?? "—" },
         ]}
         data={riwayat}
         keyAccessor="id"
-        emptyMessage="Belum ada pergerakan status."
+        emptyMessage={pesanKosong("Belum ada pergerakan status.")}
       />
 
       <p className="mt-3 font-body-sm text-body-sm text-on-surface-variant">

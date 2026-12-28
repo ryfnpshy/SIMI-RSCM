@@ -68,12 +68,15 @@ export async function daftar(_sebelumnya: HasilAksi | undefined, formData: FormD
 
   if (error) return { error: pesanRamah(error.message) }
 
-  // Pengguna pertama otomatis menjadi Admin Inventori yang aktif (bootstrap),
-  // sisanya menunggu aktivasi email + penetapan peran oleh admin.
-  if (data.session) return { tujuan: "/dashboard" }
+  // Akun baru selalu menunggu Admin. Bila konfirmasi email dimatikan di Supabase,
+  // pendaftaran langsung memberi sesi; sesi itu ditutup karena akun belum aktif.
+  if (data.session) {
+    await supabase.auth.signOut()
+    return { pesan: "Pendaftaran tercatat. Akun dapat dipakai setelah Admin Inventori menetapkan peran dan mengaktifkannya." }
+  }
 
   return {
-    pesan: "Pendaftaran tercatat. Buka tautan konfirmasi di email Anda, lalu tunggu Admin Inventori menetapkan peran dan unit.",
+    pesan: "Pendaftaran tercatat. Buka tautan konfirmasi di email Anda, lalu tunggu Admin Inventori menetapkan peran dan mengaktifkan akun.",
   }
 }
 

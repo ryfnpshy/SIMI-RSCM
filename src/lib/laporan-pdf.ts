@@ -1,7 +1,7 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type Color } from "pdf-lib"
 import type { BarisLaporan, RingkasanLaporan } from "@/lib/data"
 import { LABEL_LAPORAN } from "@/lib/laporan"
-import { rupiah, tanggalSingkat } from "@/lib/utils"
+import { rupiah, tanggalSingkat, waktuWib } from "@/lib/utils"
 
 const A4: [number, number] = [595.28, 841.89]
 const MARGIN = 48
@@ -100,7 +100,7 @@ export async function buatPdfLaporan(laporan: BarisLaporan, data: RingkasanLapor
     ["Unit", laporan.unit?.nama ?? "Semua unit"],
     ["Kategori", laporan.kategori ?? "Semua kategori"],
     ["Disusun oleh", laporan.pembuat?.nama ?? "-"],
-    ["Waktu dibuat", new Date(laporan.created_at).toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" })],
+    ["Waktu dibuat", waktuWib(laporan.created_at, "long")],
   ]
   for (const [k, v] of meta) {
     ruang(16)
@@ -174,7 +174,7 @@ export async function buatPdfLaporan(laporan: BarisLaporan, data: RingkasanLapor
   // ---------------------------------------------------------------- footer
   const halaman = pdf.getPages()
   halaman.forEach((p, i) => {
-    p.drawText(aman(`SIMI-RSCM - dicetak ${new Date().toLocaleString("id-ID")}`), {
+    p.drawText(aman(`SIMI-RSCM - dicetak ${waktuWib(new Date())}`), {
       x: MARGIN,
       y: MARGIN - 20,
       size: 8,
